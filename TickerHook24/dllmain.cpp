@@ -13,6 +13,7 @@ std::map<std::string, std::string> params;
 bool serverMode;
 broadcast_server s;
 uintptr_t bm2dx_addr = 0;
+uintptr_t emptyTextPath = 0;
 std::string FilePath;
 void(*TickerOut)(const char*) = nullptr;
 
@@ -53,7 +54,7 @@ int __cdecl TickerFunc2_rep(void* a1, int a2)
 int(__cdecl* TickerFunc3)(void* a1) = nullptr;
 int __cdecl TickerFunc3_rep(void* a1)
 {
-    if (strcmp((char*)a1, "         "))
+    if ((uintptr_t)a1 != emptyTextPath)
     {
         //std::cout << "Fired3: " << (char*)a1 << std::endl;
         TickerOut((char*)a1);
@@ -82,6 +83,7 @@ BOOL APIENTRY DllMain(HMODULE dll_instance, DWORD reason, LPVOID) {
         MH_Initialize();
 
         bm2dx_addr = uintptr_t(GetModuleHandleA("bm2dx.dll"));
+        emptyTextPath = bm2dx_addr + 0x134954;
 
         // Parse config file
         std::ifstream cFile("TickerHook.ini");
